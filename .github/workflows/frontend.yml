@@ -1,0 +1,38 @@
+name: Storefront checks
+on:
+  push:
+    branches: [main, feature/two-collection-storefront]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: storefront-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check current entry point
+        run: test -s index.html
+      - name: Run modular frontend checks when present
+        run: |
+          if [ -f package.json ]; then
+            npm test
+            npm run build
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storefront-preview
+          path: |
+            assets/
+            preview/
+            index.html
+            README.md
+            DESIGN_NOTES.md
+          retention-days: 7
+          if-no-files-found: error
