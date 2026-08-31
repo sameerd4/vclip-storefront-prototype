@@ -1,42 +1,50 @@
-# VClip Storefront Prototype
+# VClip Storefront
 
-A no-build, interactive storefront prototype for curated drone-footage packages.
+A polished, dependency-free frontend for VClip's direct-licensing business-card experience.
 
-## Included
+## Product shape
 
-- Search-first landing page
-- Circular category rail inspired by stock-footage discovery UX
-- Package cards, favorites, filters, and sorting
-- Package detail page with a large preview stage and purchase panel
-- Included-clip grid with a lightbox
-- Responsive desktop and mobile layouts
-- Your supplied San Francisco aerial imagery
-- Zero npm dependencies and zero build step
+The public site is intentionally simple:
 
-## Open it
+- **San Francisco** — the focused city collection.
+- **Bay Area** — the broader regional collection.
+- **Custom footage** — a direct brief when the archive does not contain the shot.
+- **License inquiry** — no fake checkout; selected preview shots travel into the inquiry.
 
-### One click on macOS
+The frontend is finished around a small public catalog contract. The private VClip pipeline remains responsible for deciding which masters are publishable and for generating customer-safe preview assets/metadata.
 
-Double-click `START_VCLIP.command`.
-
-### Terminal
+## Run locally
 
 ```bash
-cd /path/to/vclip-storefront-prototype
 python3 -m http.server 4173
 open "http://localhost:4173/#/"
 ```
 
-Stop the server with `Control-C`.
+or double-click `START_VCLIP.command` on macOS.
 
-## Routes to try
+## Checks
 
-```text
-#/                                      Home
-#/search?q=golden%20hour                Search results
-#/package/san-francisco-golden-hour     Package detail
+```bash
+npm test
+npm run build
 ```
 
-## Prototype scope
+There are no npm runtime dependencies. `npm run build` validates `data/storefront.json` and creates `dist/`.
 
-This version is deliberately plain HTML, CSS, and JavaScript so the visual direction can be judged immediately. Once the look and navigation feel right, the component model can be moved into Next.js and connected to real package metadata, web preview videos, Stripe checkout, and signed master downloads.
+## Routes
+
+```text
+#/                              Home
+#/collection/san-francisco      San Francisco collection
+#/collection/bay-area           Bay Area collection
+```
+
+## Backend integration
+
+Replace `data/storefront.json` with a generated public catalog using the schema documented in `STOREFRONT_CONTRACT.md`. A clip can optionally provide `previewUrl` and `posterUrl`; the UI automatically switches from still-image preview to real video when `previewUrl` exists.
+
+The inquiry form supports three modes, in order:
+
+1. `brand.inquiryEndpoint` — POST JSON directly to a backend.
+2. `brand.contactEmail` — open a prefilled `mailto:` draft.
+3. Neither configured — copy a complete inquiry to the clipboard for development/testing.

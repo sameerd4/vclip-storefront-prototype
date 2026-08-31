@@ -17,22 +17,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check current entry point
-        run: test -s index.html
-      - name: Run modular frontend checks when present
-        run: |
-          if [ -f package.json ]; then
-            npm test
-            npm run build
-          fi
+      - name: Test catalog and frontend utilities
+        run: npm test
+      - name: Build static storefront
+        run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: storefront-preview
-          path: |
-            assets/
-            preview/
-            index.html
-            README.md
-            DESIGN_NOTES.md
+          path: dist/
           retention-days: 7
           if-no-files-found: error
